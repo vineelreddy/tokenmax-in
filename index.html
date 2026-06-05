@@ -6,7 +6,7 @@
   <title>Token Max Hyderabad — Chapter 001</title>
   <meta name="description" content="Token Max Hyderabad is a curated builder showcase for India's AI-native builders. Demo what you've shipped. Meet your people.">
   <meta property="og:title" content="Token Max Hyderabad — Chapter 001">
-  <meta property="og:description" content="India's AI-native builder movement comes to Hyderabad. 6 demo spots. 5 minutes each. Apply to demo or grab a ticket.">
+  <meta property="og:description" content="Token Max Hyderabad — Chapter 001. The AI-native builder movement. Artists, educators, founders, creators. 6 demo spots · 5 mins each · July 2026.">
   <meta property="og:url" content="https://tokenmax.in">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://tokenmax.in/og.png">
@@ -27,7 +27,7 @@
   <link rel="canonical" href="https://tokenmax.in">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Token Max">
-  <meta name="keywords" content="Token Max, AI builders India, AI event Hyderabad, builder showcase Hyderabad, AI community India, LLM builders, startup event Hyderabad, tech event Hyderabad 2026, AI meetup India, demo night Hyderabad">
+  <meta name="keywords" content="Token Max, tokenmax.in, AI builders India, AI event Hyderabad, builder showcase Hyderabad, AI community India, demo night Hyderabad, AI founders India, AI creators India, tech event Hyderabad 2026, AI meetup India, non-technical AI builders, vibe coding India, AI operators India">
   <meta name="theme-color" content="#00e87a">
   <meta name="geo.region" content="IN-TG">
   <meta name="geo.placename" content="Hyderabad, Telangana, India">
@@ -910,6 +910,50 @@
 
     @media (max-width: 960px) { .ai-widget { display: none; } }
 
+    /* ── AI Widget Mobile ───────────────── */
+    .ai-widget-mob {
+      display: none;
+      margin-top: 20px;
+      background: rgba(8,8,8,0.94);
+      border: 1px solid #1e1e1e;
+      border-radius: 6px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    @media (max-width: 960px) {
+      .ai-widget-mob { display: block; }
+    }
+
+    .aiwm-body {
+      padding: 4px 0;
+    }
+    .aiwm-prompt {
+      padding: 7px 13px 5px;
+      color: #555;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #131313;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .aiwm-prompt::before { content: '> '; color: var(--green); }
+
+    .aiwm-line {
+      padding: 6px 13px 7px;
+      color: #383838;
+      letter-spacing: 0.03em;
+      min-height: 26px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.3s;
+    }
+    .aiwm-line::before { content: '↳ '; color: #282828; }
+    .aiwm-line.done-line { color: var(--green); }
+    .aiwm-line.done-line::before { content: '✓ '; color: var(--green); }
+
     /* ── Glitch ─────────────────────────── */
     @keyframes glitch1 {
       0%,88%,100% { clip-path: none; transform: none; }
@@ -1004,6 +1048,23 @@
         <span class="cd-num" id="cd-s">--</span>
         <span class="cd-key">Secs</span>
       </div>
+    </div>
+  </div>
+
+  <!-- AI Widget Mobile -->
+  <div class="ai-widget-mob" id="ai-widget-mob">
+    <div class="aiw-header">
+      <span class="aiw-pulse"></span>
+      <span class="aiw-name">tmx_agent</span>
+      <span class="aiw-status" id="aiw-status-m">running</span>
+    </div>
+    <div class="aiwm-body">
+      <div class="aiwm-prompt" id="aiw-prompt-m"></div>
+      <div class="aiwm-line" id="aiw-line-m"></div>
+    </div>
+    <div class="aiw-footer">
+      <div class="aiw-bar-wrap"><div class="aiw-bar" id="aiw-bar-m"></div></div>
+      <span class="aiw-tokens" id="aiw-tokens-m">0 tokens</span>
     </div>
   </div>
 
@@ -1189,7 +1250,7 @@
     <li><a href="https://twitter.com/tokenmax_in" target="_blank">Twitter / X</a></li>
     <li><a href="https://instagram.com/tokenmax.in" target="_blank">Instagram</a></li>
   </ul>
-  <span class="footer-copy">© 2026 Token Max · Hyderabad · Chapter 001</span>
+  <span class="footer-copy">© 2026 Token Max. All rights reserved.</span>
 </footer>
 
 <script>
@@ -1311,61 +1372,89 @@ const SEQS = [
 ];
 
 (function runWidget() {
+  // Desktop
   const promptEl = document.getElementById('aiw-prompt');
   const logEl    = document.getElementById('aiw-log');
   const barEl    = document.getElementById('aiw-bar');
   const tokensEl = document.getElementById('aiw-tokens');
   const statusEl = document.getElementById('aiw-status');
-  if (!promptEl) return;
+  // Mobile
+  const promptM  = document.getElementById('aiw-prompt-m');
+  const lineM    = document.getElementById('aiw-line-m');
+  const barM     = document.getElementById('aiw-bar-m');
+  const tokensM  = document.getElementById('aiw-tokens-m');
+  const statusM  = document.getElementById('aiw-status-m');
+
+  if (!promptEl && !promptM) return;
 
   let idx = 0;
 
   function next() {
     const seq = SEQS[idx % SEQS.length]; idx++;
 
-    logEl.innerHTML  = '';
-    barEl.style.width = '0%';
-    promptEl.textContent = '';
-    tokensEl.textContent = '0 tokens';
-    tokensEl.classList.remove('active');
-    statusEl.textContent = 'running';
-    statusEl.className   = 'aiw-status';
+    // Reset desktop
+    if (logEl)    logEl.innerHTML = '';
+    if (barEl)    barEl.style.width = '0%';
+    if (promptEl) promptEl.textContent = '';
+    if (tokensEl) { tokensEl.textContent = '0 tokens'; tokensEl.classList.remove('active'); }
+    if (statusEl) { statusEl.textContent = 'running'; statusEl.className = 'aiw-status'; }
 
-    // Typewriter prompt
+    // Reset mobile
+    if (lineM)    { lineM.textContent = ''; lineM.className = 'aiwm-line'; }
+    if (barM)     barM.style.width = '0%';
+    if (promptM)  promptM.textContent = '';
+    if (tokensM)  tokensM.textContent = '0 tokens';
+    if (statusM)  { statusM.textContent = 'running'; statusM.className = 'aiw-status'; }
+
+    // Typewriter prompt (both)
     let ci = 0;
     const typer = setInterval(() => {
-      promptEl.textContent += seq.prompt[ci++];
+      if (promptEl) promptEl.textContent += seq.prompt[ci];
+      if (promptM)  promptM.textContent  += seq.prompt[ci];
+      ci++;
       if (ci >= seq.prompt.length) clearInterval(typer);
     }, 36);
 
-    // Steps
     let elapsed = 560;
     const total = seq.steps.length;
 
     seq.steps.forEach((step, i) => {
       elapsed += step.delay;
       setTimeout(() => {
-        const line = document.createElement('div');
-        line.className = 'aiw-line' + (step.done ? ' done-line' : '');
-        line.textContent = step.text;
-        logEl.appendChild(line);
-        barEl.style.width = Math.round(((i + 1) / total) * 100) + '%';
+        // Desktop log
+        if (logEl) {
+          const line = document.createElement('div');
+          line.className = 'aiw-line' + (step.done ? ' done-line' : '');
+          line.textContent = step.text;
+          logEl.appendChild(line);
+        }
+        // Mobile — replace single line
+        if (lineM) {
+          lineM.textContent = step.text;
+          lineM.className   = 'aiwm-line' + (step.done ? ' done-line' : '');
+        }
+
+        const pct = Math.round(((i + 1) / total) * 100) + '%';
+        if (barEl) barEl.style.width = pct;
+        if (barM)  barM.style.width  = pct;
 
         // Token counter on second-to-last step
         if (i === total - 2) {
           let t = 0, target = seq.tokens;
-          tokensEl.classList.add('active');
+          if (tokensEl) tokensEl.classList.add('active');
           const ticker = setInterval(() => {
             t += Math.ceil((target - t) / 6) + Math.floor(Math.random() * 15);
             if (t >= target) { t = target; clearInterval(ticker); }
-            tokensEl.textContent = t.toLocaleString() + ' tokens';
+            const fmt = t.toLocaleString() + ' tokens';
+            if (tokensEl) tokensEl.textContent = fmt;
+            if (tokensM)  tokensM.textContent  = fmt;
           }, 35);
         }
 
         if (i === total - 1) {
           setTimeout(() => {
-            statusEl.textContent = 'done';
-            statusEl.className   = 'aiw-status done';
+            if (statusEl) { statusEl.textContent = 'done'; statusEl.className = 'aiw-status done'; }
+            if (statusM)  { statusM.textContent  = 'done'; statusM.className  = 'aiw-status done'; }
           }, 280);
           setTimeout(next, 3400);
         }
